@@ -1,0 +1,49 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="BackofficeApp.Views.MainWindow"
+    Width="1200" Height="750"
+    Background="#1e1e1e"
+    Title="Backoffice Dashboard"
+    DataContext="{Binding RelativeSource={RelativeSource Self}, Path=DataContext}">
+
+	<Grid ColumnDefinitions="250,*">
+		<Border Background="#232323" Padding="20,30">
+			<StackPanel Spacing="16">
+				<TextBlock Text="Backoffice AMIT" FontSize="26" FontWeight="Bold" Foreground="#fff" />
+				<Separator/>
+				<StackPanel Spacing="8">
+					<Button Content="Dashboard" Command="{Binding AbrirDashboardCommand}" Classes="MenuButton"/>
+					<Button Content="Utilizadores" Command="{Binding AbrirUtilizadoresCommand}" Classes="MenuButton"/>
+					<Button Content="Setores" Command="{Binding AbrirSetoresCommand}" Classes="MenuButton"/>
+					<Button Content="Dispositivos" Command="{Binding AbrirDispositivosCommand}" Classes="MenuButton"/>
+					<Button Content="Parâmetros" Command="{Binding AbrirParametrosCommand}" Classes="MenuButton"/>
+					<Separator/>
+					<Button Content="Configurações" Command="{Binding AbrirConfiguracaoCommand}" Classes="MenuButton"/>
+					<Button Content="Logout" Command="{Binding LogoutCommand}" Classes="MenuButton" Foreground="#ff6b6b"/>
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
+		<Border Grid.Column="1" Background="#1a1a1a" Padding="16">
+			<ContentControl Content="{Binding VistaAtual}" />
+		</Border>
+	</Grid>
+
+	<Window.Styles>
+		<Style Selector="Button.MenuButton">
+			<Setter Property="HorizontalAlignment" Value="Stretch"/>
+			<Setter Property="HorizontalContentAlignment" Value="Left"/>
+			<Setter Property="FontSize" Value="18"/>
+			<Setter Property="Foreground" Value="#dddddd"/>
+			<Setter Property="Background" Value="Transparent"/>
+			<Setter Property="Padding" Value="10 8"/>
+			<Setter Property="BorderThickness" Value="0"/>
+			<Setter Property="Margin" Value="0 2"/>
+		</Style>
+
+		<Style Selector="Button.MenuButton:pointerover">
+			<Setter Property="Background" Value="#333333"/>
+		</Style>
+	</Window.Styles>
+</Window>

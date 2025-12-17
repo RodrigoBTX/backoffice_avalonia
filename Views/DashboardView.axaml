@@ -1,0 +1,59 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d"
+    x:Class="BackofficeApp.Views.DashboardView">
+
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="12">
+      <TextBlock Text="Dashboard" FontSize="26" />
+
+      <!-- Row de métricas rápidas -->
+      <WrapPanel ItemWidth="240" ItemHeight="100" Margin="0,6,0,6">
+        <Border CornerRadius="8" Padding="12" BorderBrush="#DDD" BorderThickness="1" Width="240" Height="100">
+          <StackPanel>
+            <TextBlock Text="Dispositivos" FontSize="12" />
+            <TextBlock Text="{Binding DispositivosCount}" FontSize="28" FontWeight="Bold" />
+            <TextBlock Text="Registados" FontSize="10" Foreground="#666"/>
+          </StackPanel>
+        </Border>
+
+        <Border CornerRadius="8" Padding="12" BorderBrush="#DDD" BorderThickness="1" Width="240" Height="100">
+          <StackPanel>
+            <TextBlock Text="Utilizadores" FontSize="12" />
+            <TextBlock Text="{Binding UtilizadoresCount}" FontSize="28" FontWeight="Bold" />
+            <TextBlock Text="Ativos" FontSize="10" Foreground="#666"/>
+          </StackPanel>
+        </Border>
+
+        <Border CornerRadius="8" Padding="12" BorderBrush="#DDD" BorderThickness="1" Width="240" Height="100">
+          <StackPanel>
+            <TextBlock Text="Setores" FontSize="12" />
+            <TextBlock Text="{Binding SetoresCount}" FontSize="28" FontWeight="Bold" />
+            <TextBlock Text="Totais" FontSize="10" Foreground="#666"/>
+          </StackPanel>
+        </Border>
+      </WrapPanel>
+
+      <!-- Quick Actions -->
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <Button Content="Adicionar Dispositivo" Command="{Binding AdicionarDispositivoCommand}" />
+        <Button Content="Criar Utilizador" Command="{Binding CriarUtilizadorCommand}" />
+        <Button Content="Atualizar Contadores" Command="{Binding RefreshCommand}" />
+      </StackPanel>
+
+      <!-- Tabela de dispositivos recentes -->
+      <TextBlock Text="Últimos dispositivos" FontSize="18" Margin="0,14,0,6" />
+      <DataGrid ItemsSource="{Binding RecentDevices}" AutoGenerateColumns="False" Height="280">
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="Id" Binding="{Binding Id}" Width="60"/>
+          <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*"/>
+          <DataGridTextColumn Header="Setor" Binding="{Binding Setor.Nome}" Width="160"/>
+        </DataGrid.Columns>
+      </DataGrid>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

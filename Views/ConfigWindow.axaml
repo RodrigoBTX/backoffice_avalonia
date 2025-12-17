@@ -1,0 +1,75 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="BackofficeApp.Views.ConfigWindow"
+        Width="420" Height="400"
+        Title="Configuração - Backoffice"
+        WindowStartupLocation="CenterOwner"
+        Background="#F0F0F0">
+	<StackPanel Margin="18" Spacing="8">
+		<TextBlock Text="Configuração da Base de Dados"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Foreground="Black" />
+
+		<TextBox Watermark="Servidor / IP"
+                 Text="{Binding Server}"
+                 Foreground="Black"
+                 Background="White" />
+
+		<TextBox Watermark="Base de Dados"
+                 Text="{Binding Database}"
+                 Foreground="Black"
+                 Background="White" />
+
+		<TextBox Watermark="Utilizador"
+                 Text="{Binding User}"
+                 Foreground="Black"
+                 Background="White" />
+
+		<TextBox Watermark="Password"
+                 PasswordChar="*"
+                 Text="{Binding Password}"
+                 Foreground="Black"
+                 Background="White" />
+
+		<TextBlock Text="{Binding ErrorMessage}"
+                   Foreground="{Binding ErrorColor}"
+                   TextWrapping="Wrap"
+                   MinHeight="20"/>
+
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,8,0,0">
+
+			<Button Content="Testar Conexão"
+                    Command="{Binding TestConnectionCommand}"
+                    IsEnabled="{Binding CanExecuteCommands}"
+                    Background="#2196F3"
+                    Foreground="White">
+				<Button.Resources>
+					<SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1976D2" />
+					<SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+				</Button.Resources>
+			</Button>
+
+			<Button Content="Cancelar"
+                    Command="{Binding CancelCommand}"
+                    Background="#757575"
+                    Foreground="White">
+				<Button.Resources>
+					<SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#616161" />
+					<SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+				</Button.Resources>
+			</Button>
+
+			<Button Content="Guardar Configuração"
+                    Command="{Binding SaveCommand}"
+                    IsEnabled="{Binding IsConnectionTested}"
+                    Background="Teal"
+                    Foreground="White">
+				<Button.Resources>
+					<SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#006D6D" />
+					<SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+				</Button.Resources>
+			</Button>
+		</StackPanel>
+	</StackPanel>
+</Window>
