@@ -12,7 +12,7 @@ namespace BackofficeApp.ViewModels
     {
         private readonly BackofficeDbContext _db;
 
-        // --- Propriedades expostas no Dashboard ---
+        // --- Propriedades dos Contadores ---
         private int _totalUtilizadores;
         public int TotalUtilizadores
         {
@@ -41,41 +41,70 @@ namespace BackofficeApp.ViewModels
             set => this.RaiseAndSetIfChanged(ref _totalParametros, value);
         }
 
+        // --- Comandos ---
         public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
-        public DashboardViewModel(BackofficeDbContext db)
+        // Comandos de navegação que virão do MainWindowViewModel
+        public ReactiveCommand<Unit, Unit>? IrParaUtilizadores { get; }
+        public ReactiveCommand<Unit, Unit>? IrParaSetores { get; }
+        public ReactiveCommand<Unit, Unit>? IrParaDispositivos { get; }
+        public ReactiveCommand<Unit, Unit>? IrParaParametros { get; }
+
+        // --- Construtor ---
+        public DashboardViewModel(
+            BackofficeDbContext db,
+            ReactiveCommand<Unit, Unit>? navUsers = null,
+            ReactiveCommand<Unit, Unit>? navSectors = null,
+            ReactiveCommand<Unit, Unit>? navDevices = null,
+            ReactiveCommand<Unit, Unit>? navParams = null)
         {
             _db = db ?? throw new ArgumentNullException(nameof(db));
+
+            // Inicializa o comando de refresh
             RefreshCommand = ReactiveCommand.Create(Refresh);
 
+            // Atribui os comandos de navegação recebidos
+            IrParaUtilizadores = navUsers;
+            IrParaSetores = navSectors;
+            IrParaDispositivos = navDevices;
+            IrParaParametros = navParams;
+
+            // Carrega os dados logo ao abrir
             Refresh();
         }
 
+        // --- Lógica de Dados ---
         private void Refresh()
         {
             try
             {
+                // Executa a tua Stored Procedure
                 var dt = _db.ExecDataTable("sp_Get_DashboardCounts");
 
-                if (dt.Rows.Count > 0)
+                if (dt != null && dt.Rows.Count > 0)
                 {
                     var r = dt.Rows[0];
 
                     TotalUtilizadores = SafeInt(r, "TotalUtilizadores");
                     TotalSetores = SafeInt(r, "TotalSetores");
                     TotalDispositivos = SafeInt(r, "TotalDispositivos");
-                    TotalParametros = SafeInt(r, "TotalParametros");  // só se existir
+                    TotalParametros = SafeInt(r, "TotalParametros");
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                // Em caso de erro, garante que os contadores não ficam com lixo
                 TotalUtilizadores = 0;
                 TotalSetores = 0;
                 TotalDispositivos = 0;
                 TotalParametros = 0;
+
+                // Opcional: Logar o erro ex.Message
+                System.Diagnostics.Debug.WriteLine($"Erro no Dashboard: {ex.Message}");
             }
         }
 
+        // Método auxiliar para conversão segura
         private int SafeInt(DataRow row, string column)
         {
             return row.Table.Columns.Contains(column) && row[column] != DBNull.Value

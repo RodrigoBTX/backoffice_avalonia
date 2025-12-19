@@ -33,12 +33,21 @@ namespace BackofficeApp.ViewModels
         {
             _db = db;
 
+            // 1. Definir primeiro os comandos de navegação
+            AbrirDashboardCommand = ReactiveCommand.Create(() => {
+                VistaAtual = new DashboardViewModel(_db, AbrirUtilizadoresCommand, AbrirSetoresCommand, AbrirDispositivosCommand, AbrirParametrosCommand);
+                return Unit.Default;
+            });
+
             // Navegação entre ViewModels (Páginas)
-            AbrirDashboardCommand = ReactiveCommand.Create(() => { VistaAtual = new DashboardViewModel(_db); return Unit.Default; });
+            // AbrirDashboardCommand = ReactiveCommand.Create(() => { VistaAtual = new DashboardViewModel(_db); return Unit.Default; });
             AbrirUtilizadoresCommand = ReactiveCommand.Create(() => { VistaAtual = new UtilizadoresViewModel(_db); return Unit.Default; });
             AbrirSetoresCommand = ReactiveCommand.Create(() => { VistaAtual = new SetoresViewModel(_db); return Unit.Default; });
             AbrirDispositivosCommand = ReactiveCommand.Create(() => { VistaAtual = new DispositivosViewModel(_db); return Unit.Default; });
             AbrirParametrosCommand = ReactiveCommand.Create(() => { VistaAtual = new ParametrosViewModel(_db); return Unit.Default; });
+
+
+            
 
             // Abrir Janela de Configuração (Pop-up Modal)
             AbrirConfiguracaoCommand = ReactiveCommand.CreateFromTask(async () =>
@@ -57,7 +66,10 @@ namespace BackofficeApp.ViewModels
             });
 
             LogoutCommand = ReactiveCommand.Create(() => Environment.Exit(0));
-            VistaAtual = new DashboardViewModel(_db);
+
+
+            AbrirDashboardCommand.Execute().Subscribe();
+            //VistaAtual = new DashboardViewModel(_db);
         }
     }
 }

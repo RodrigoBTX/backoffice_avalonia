@@ -1,111 +1,65 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:BackofficeApp.ViewModels"
-             xmlns:utils="clr-namespace:BackofficeApp.Utils"
-             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
              x:Class="BackofficeApp.Views.UtilizadoresView"
              x:DataType="vm:UtilizadoresViewModel">
 
-    <!-- Recurso local para o conversor, essencial para resolver o erro AXN0002 -->
-    <UserControl.Resources>
-        <utils:IsNullConverter x:Key="IsNullConverter" />
-    </UserControl.Resources>
+	<Grid ColumnDefinitions="*, 400" Margin="20" RowDefinitions="Auto, *">
 
-    <Grid ColumnDefinitions="*, 350" Margin="20" RowDefinitions="Auto, *">
-        
-        <!-- ROW 0: Cabeçalho e Barra de Status -->
-        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="20" Grid.Row="0" Margin="0,0,0,15">
-            <TextBlock Text="Gestão de Utilizadores" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
-            <ProgressBar IsIndeterminate="{Binding IsBusy}" Width="100" Height="25" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="Gray"/>
-        </StackPanel>
+		<StackPanel Grid.Row="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="20" Margin="0,0,0,20">
+			<TextBlock Text="Gestão de Utilizadores" FontSize="26" FontWeight="Bold" Foreground="{StaticResource BlueAccentBrush}"/>
+			<ProgressBar IsIndeterminate="{Binding IsBusy}" Width="100" Height="4" VerticalAlignment="Center"/>
+			<TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="Gray"/>
+		</StackPanel>
 
-        <!-- COLUNA 0: Lista de Utilizadores (DataGrid) -->
-        <DataGrid Grid.Row="1" Grid.Column="0" 
-                  Margin="0,0,20,0"
-                  ItemsSource="{Binding Users}" 
-                  SelectedItem="{Binding SelectedUser}"
-                  IsReadOnly="True"
-                  AutoGenerateColumns="False" 
-                  CanUserResizeColumns="True"
-                  GridLinesVisibility="Horizontal">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*"/>
-                <DataGridTextColumn Header="Login" Binding="{Binding Login}" Width="200"/>
-                <DataGridCheckBoxColumn Header="Admin" Binding="{Binding IsAdmin}" Width="80"/>
-                <DataGridCheckBoxColumn Header="Backoffice" Binding="{Binding IsBackoffice}" Width="100"/>
-                <DataGridTextColumn Header="Stamp" Binding="{Binding Stamp}" Width="100"/>
-            </DataGrid.Columns>
-        </DataGrid>
+		<Border Grid.Row="1" Grid.Column="0" CornerRadius="8" Padding="5" BorderBrush="#DDD" BorderThickness="1">
+			<DataGrid ItemsSource="{Binding Users}"
+                      SelectedItem="{Binding SelectedUser}"
+                      IsReadOnly="True"
+                      AutoGenerateColumns="False"
+                      GridLinesVisibility="All">
+				<DataGrid.Columns>
+					<DataGridTextColumn Header="Nome" Binding="{Binding Nome}" Width="*"/>
+					<DataGridTextColumn Header="Login" Binding="{Binding Login}" Width="150"/>
+					<DataGridCheckBoxColumn Header="Admin" Binding="{Binding IsAdmin}" Width="80"/>
+				</DataGrid.Columns>
+			</DataGrid>
+		</Border>
 
-        <!-- COLUNA 1: Painel de Edição -->
-        <Border Grid.Row="1" Grid.Column="1" 
-                Padding="15" 
-                CornerRadius="8"
-                BoxShadow="0 4px 10px rgba(0,0,0,0.1)">
-            
-            <StackPanel DataContext="{Binding UtilizadorEmEdicao}" Spacing="15"
-                        IsEnabled="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=IsEditing}">
+		<Border Grid.Row="1" Grid.Column="1" Background="#F8F9FA" CornerRadius="8" Padding="20" BorderBrush="#DDD" BorderThickness="1">
+			<DockPanel LastChildFill="True">
 
-                <TextBlock Text="Detalhes do Utilizador" FontSize="18" FontWeight="SemiBold"/>
-                
-                <!-- Nome -->
-                <StackPanel Orientation="Vertical" Spacing="5">
-                    <TextBlock Text="Nome Completo:" FontWeight="Medium"/>
-                    <TextBox Text="{Binding Nome}" Watermark="Nome do Utilizador"/>
-                </StackPanel>
+				<StackPanel DockPanel.Dock="Bottom" Spacing="10" Margin="0,20,0,0">
+					<Separator/>
+					<Grid ColumnDefinitions="*,*,*">
+						<Button Grid.Column="0" Content="Novo" Command="{Binding NewUserCommand}" Classes="accent" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+						<Button Grid.Column="1" Content="Cancelar" Command="{Binding CancelEditCommand}" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+						<Button Grid.Column="2" Content="Guardar" Command="{Binding SaveUserCommand}" Classes="accent" Margin="2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+					</Grid>
+					<Button Content="Eliminar Utilizador" Command="{Binding DeleteUserCommand}" Classes="danger" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+				</StackPanel>
 
-                <!-- Login -->
-                <StackPanel Orientation="Vertical" Spacing="5">
-                    <TextBlock Text="Login (Username):" FontWeight="Medium"/>
-                    <TextBox Text="{Binding Login}" Watermark="Login do Utilizador"/>
-                </StackPanel>
-                
-                <!-- Nova Password -->
-                <StackPanel Orientation="Vertical" Spacing="5">
-                    <TextBlock Text="{Binding IsNew, StringFormat='Password ({0})', 
-                                              Converter={StaticResource IsNullConverter}, ConverterParameter=Invert}" 
-                               TextDecorations="{Binding IsNew, Converter={StaticResource IsNullConverter}}"
-                               FontWeight="Medium"/>
-                    <TextBox Text="{Binding NovaPassword}" PasswordChar="*" Watermark="Deixe vazio para manter a password atual"/>
-                </StackPanel>
+				<ScrollViewer>
+					<StackPanel Spacing="12" IsEnabled="{Binding IsEditing}">
+						<TextBlock Text="Dados do Utilizador" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" Foreground="Black"/>
 
-                <!-- Pin -->
-                <StackPanel Orientation="Vertical" Spacing="5">
-                    <TextBlock Text="PIN:" FontWeight="Medium"/>
-                    <TextBox Text="{Binding Pin}" Watermark="PIN de 4 dígitos (ex: 1234)"/>
-                </StackPanel>
-                
-                <!-- Permissões -->
-                <StackPanel Orientation="Horizontal" Spacing="15" Margin="0,10,0,0">
-                    <CheckBox Content="Administrador" IsChecked="{Binding IsAdmin}"/>
-                    <CheckBox Content="Backoffice" IsChecked="{Binding IsBackoffice}"/>
-                    <CheckBox Content="Worker (Terminal)" IsChecked="{Binding IsWorker}"/>
-                </StackPanel>
+						<TextBlock Text="Nome:" FontWeight="Medium" Foreground="Black"/>
+						<TextBox Text="{Binding UtilizadorEmEdicao.Nome}" Foreground="Black" Background="White"/>
 
-                <!-- Botões de Ação -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0,15,0,0">
-                    
-                    <!-- Novo Utilizador -->
-                    <Button Content="Novo" Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=NewUserCommand}"/>
-                    
-                    <!-- Eliminar (Visível apenas se não for um novo utilizador) -->
-                    <Button Content="Eliminar" Background="Red" Foreground="White"
-                            Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=DeleteUserCommand}"
-                            IsEnabled="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=CanDelete, 
-                                        Converter={StaticResource IsNullConverter}, ConverterParameter=Invert}"/>
-                    
-                    <!-- Cancelar -->
-                    <Button Content="Cancelar" Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=CancelEditCommand}"/>
-                    
-                    <!-- Guardar -->
-                    <Button Content="Guardar" Background="Teal" Foreground="White"
-                            Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=SaveUserCommand}"
-                            IsEnabled="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType={x:Type vm:UtilizadoresViewModel}}, Path=CanSave}"/>
-                </StackPanel>
-            </StackPanel>
-        </Border>
-    </Grid>
+						<TextBlock Text="Login:" FontWeight="Medium" Foreground="Black"/>
+						<TextBox Text="{Binding UtilizadorEmEdicao.Login}" Foreground="Black" Background="White"/>
+
+						<TextBlock Text="Password:" FontWeight="Medium" Foreground="Black"/>
+						<TextBox Text="{Binding UtilizadorEmEdicao.NovaPassword}" PasswordChar="*" Foreground="Black" Background="White" Watermark="Vazio para manter"/>
+
+						<TextBlock Text="PIN:" FontWeight="Medium" Foreground="Black"/>
+						<TextBox Text="{Binding UtilizadorEmEdicao.Pin}" Foreground="Black" Background="White"/>
+
+						<CheckBox Content="Administrador" IsChecked="{Binding UtilizadorEmEdicao.IsAdmin}" Foreground="Black"/>
+						<CheckBox Content="Acesso Backoffice" IsChecked="{Binding UtilizadorEmEdicao.IsBackoffice}" Foreground="Black"/>
+					</StackPanel>
+				</ScrollViewer>
+			</DockPanel>
+		</Border>
+	</Grid>
 </UserControl>

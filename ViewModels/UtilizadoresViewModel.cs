@@ -7,14 +7,11 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
-using System.Reactive.Linq; // CRUCIAL para Select, Where, e Cast
+using System.Reactive.Linq;
 using System.Threading.Tasks;
 
 namespace BackofficeApp.ViewModels
 {
-    /// <summary>
-    /// ViewModel para gerir a lista e edição de utilizadores.
-    /// </summary>
     public class UtilizadoresViewModel : ViewModelBase
     {
         private readonly BackofficeDbContext _dbContext;
@@ -36,68 +33,80 @@ namespace BackofficeApp.ViewModels
         public ReactiveCommand<Unit, Unit> CancelEditCommand { get; }
         public ReactiveCommand<Unit, Unit> DeleteUserCommand { get; }
 
+        // Helpers de validação para a UI
         private readonly ObservableAsPropertyHelper<bool> _canSave;
         public bool CanSave => _canSave.Value;
 
         private readonly ObservableAsPropertyHelper<bool> _canDelete;
         public bool CanDelete => _canDelete.Value;
 
-
         public UtilizadoresViewModel(BackofficeDbContext dbContext)
         {
             _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
 
-            // Definição das condições para os comandos
-            var isUserSelected = this.WhenAnyValue(x => x.SelectedUser).Select(u => u != null);
+            // 1. Definição das condições (Observables)
+            var isUserSelected = this.WhenAnyValue(x => x.SelectedUser)
+                .Select(u => u != null);
 
             var isEditingValid = this.WhenAnyValue(x => x.UtilizadorEmEdicao)
                 .Select(u => u != null && !string.IsNullOrWhiteSpace(u.Nome) && !string.IsNullOrWhiteSpace(u.Login));
 
+            // 2. Inicialização dos Helpers ANTES dos comandos
             _canSave = isEditingValid.ToProperty(this, x => x.CanSave);
             _canDelete = isUserSelected.ToProperty(this, x => x.CanDelete);
 
-            // Criação dos Comandos
+            // 3. Criação dos Comandos
             LoadUsersCommand = ReactiveCommand.CreateFromTask(LoadUsers);
             NewUserCommand = ReactiveCommand.Create(NewUser);
+
+            // Passamos os Observables de condição diretamente para os comandos
             SaveUserCommand = ReactiveCommand.CreateFromTask(SaveUser, isEditingValid);
             CancelEditCommand = ReactiveCommand.Create(CancelEdit);
             DeleteUserCommand = ReactiveCommand.CreateFromTask(DeleteUser, isUserSelected);
 
-            // FIX ESSENCIAL: Observa a seleção para iniciar a edição
-            // 1. Where(user => user != null && !IsEditing) - Garante que só processa seleções válidas e não em loop.
-            // 2. .Cast<Utilizador>() - Resolve o warning CS8622 e o problema de "não fazer nada", 
-            //    garantindo que o delegate SelectUserForEditing recebe um Utilizador não nulo.
+            // 4. Observar a seleção para iniciar a edição
             this.WhenAnyValue(x => x.SelectedUser)
-                .Where(user => user != null && !IsEditing)
-                // Usamos o '!' para dizer ao compilador que garantimos que não é nulo devido ao Where acima
-                .Select(user => user!)
-                .Subscribe(SelectUserForEditing);
+                .Where(user => user != null) // Removemos a trava do IsEditing aqui
+                .Subscribe(user =>
+                {
+                    // Se mudarmos de utilizador, atualizamos o formulário
+                    SelectUserForEditing(user!);
+                });
 
-            // Inicia o carregamento dos utilizadores
-            LoadUsersCommand.Execute().Subscribe();
+            // 5. CORREÇÃO DA NAVEGAÇÃO: Carregar dados sem bloquear o construtor
+            // Em vez de .Execute().Subscribe(), usamos Task.Run para não travar a UI Thread
+            //Task.Run(async () => await LoadUsers());
+
+            Avalonia.Threading.Dispatcher.UIThread.Post(async () => await LoadUsers(), Avalonia.Threading.DispatcherPriority.Background);
         }
+
+        // --- MÉTODOS DE AÇÃO ---
 
         private async Task LoadUsers()
         {
+            if (IsBusy) return;
             IsBusy = true;
             StatusMessage = "A carregar utilizadores...";
 
             try
             {
-                // Simulação de acesso a dados no thread de background
                 var usersFromDb = await Task.Run(() => _dbContext.GetUsers());
+                var sortedUsers = usersFromDb.OrderBy(u => u.Nome).ToList();
 
-                Users.Clear();
-                foreach (var user in usersFromDb.OrderBy(u => u.Nome))
+                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
                 {
-                    Users.Add(user);
-                }
+                    Users.Clear();
+                    foreach (var user in sortedUsers)
+                    {
+                        Users.Add(user);
+                    }
+                });
 
                 StatusMessage = $"{Users.Count} utilizadores carregados.";
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Erro ao carregar utilizadores: {ex.Message}";
+                StatusMessage = $"Erro ao carregar: {ex.Message}";
             }
             finally
             {
@@ -107,7 +116,6 @@ namespace BackofficeApp.ViewModels
 
         private void NewUser()
         {
-            // Começa a editar um novo utilizador
             UtilizadorEmEdicao = new Utilizador
             {
                 Nome = "Novo Utilizador",
@@ -125,7 +133,7 @@ namespace BackofficeApp.ViewModels
 
         private async Task SaveUser()
         {
-            if (UtilizadorEmEdicao == null || !CanSave) return;
+            if (UtilizadorEmEdicao == null) return;
 
             IsBusy = true;
             StatusMessage = UtilizadorEmEdicao.IsNew ? "A criar utilizador..." : "A guardar alterações...";
@@ -134,29 +142,25 @@ namespace BackofficeApp.ViewModels
             {
                 if (UtilizadorEmEdicao.IsNew && string.IsNullOrWhiteSpace(UtilizadorEmEdicao.NovaPassword))
                 {
-                    StatusMessage = "Erro: A password é obrigatória para novos utilizadores.";
+                    StatusMessage = "Erro: Password obrigatória para novos.";
+                    IsBusy = false;
                     return;
                 }
 
-                var hashedPasswordBase64 = string.IsNullOrWhiteSpace(UtilizadorEmEdicao.NovaPassword)
-                    ? string.Empty
-                    : UtilizadorEmEdicao.NovaPassword;
+                var password = UtilizadorEmEdicao.NovaPassword ?? string.Empty;
 
-                await Task.Run(() => _dbContext.SaveUser(UtilizadorEmEdicao, hashedPasswordBase64));
+                await Task.Run(() => _dbContext.SaveUser(UtilizadorEmEdicao, password));
 
+                // Recarrega a lista
                 await LoadUsers();
 
                 IsEditing = false;
-
-                var updatedUser = Users.FirstOrDefault(u => u.Login == UtilizadorEmEdicao?.Login);
-                SelectedUser = updatedUser;
-
                 UtilizadorEmEdicao = null;
                 StatusMessage = "Utilizador guardado com sucesso!";
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Erro ao guardar utilizador: {ex.Message}";
+                StatusMessage = $"Erro ao guardar: {ex.Message}";
             }
             finally
             {
@@ -166,23 +170,20 @@ namespace BackofficeApp.ViewModels
 
         private void SelectUserForEditing(Utilizador user)
         {
-            // Usa o método de extensão seguro.
             UtilizadorEmEdicao = user.CloneUtilizador();
-
             if (UtilizadorEmEdicao != null)
                 UtilizadorEmEdicao.NovaPassword = string.Empty;
 
             IsEditing = true;
-            StatusMessage = $"A editar utilizador: {user.Nome}";
+            StatusMessage = $"A editar: {user.Nome}";
         }
-
 
         private void CancelEdit()
         {
             UtilizadorEmEdicao = null;
             IsEditing = false;
             SelectedUser = null;
-            StatusMessage = "Edição cancelada.";
+            StatusMessage = "Pronto.";
         }
 
         private async Task DeleteUser()
@@ -190,23 +191,19 @@ namespace BackofficeApp.ViewModels
             if (SelectedUser == null) return;
 
             IsBusy = true;
-            StatusMessage = $"A eliminar utilizador: {SelectedUser.Nome}...";
-
             try
             {
-                var userToDelete = SelectedUser;
-
-                await Task.Run(() => _dbContext.DeleteUser(userToDelete.Stamp));
-
+                var stamp = SelectedUser.Stamp;
+                await Task.Run(() => _dbContext.DeleteUser(stamp));
                 await LoadUsers();
 
                 UtilizadorEmEdicao = null;
                 IsEditing = false;
-                StatusMessage = $"Utilizador {userToDelete.Nome} eliminado com sucesso!";
+                StatusMessage = "Utilizador eliminado.";
             }
             catch (Exception ex)
             {
-                StatusMessage = $"Erro ao eliminar utilizador: {ex.Message}";
+                StatusMessage = $"Erro ao eliminar: {ex.Message}";
             }
             finally
             {

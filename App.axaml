@@ -1,79 +1,60 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-	xmlns:vm="clr-namespace:BackofficeApp.ViewModels"
-	xmlns:views="clr-namespace:BackofficeApp.Views"
-	x:Class="BackofficeApp.App">
+             xmlns:vm="clr-namespace:BackofficeApp.ViewModels"
+             xmlns:views="clr-namespace:BackofficeApp.Views"
+             x:Class="BackofficeApp.App">
 
-	<!-- Definir cores globais para a aplicação (Branco e Azul Marinho) -->
 	<Application.Resources>
-		<!-- Fundos (Branco) -->
 		<SolidColorBrush x:Key="PrimaryBackgroundBrush">White</SolidColorBrush>
 		<SolidColorBrush x:Key="SecondaryBackgroundBrush">#F8F8F8</SolidColorBrush>
-
-		<!-- Acento (Azul) -->
 		<Color x:Key="BlueAccentColor">#0056B3</Color>
 		<SolidColorBrush x:Key="BlueAccentBrush" Color="{StaticResource BlueAccentColor}"/>
-
-		<!-- Texto (Preto) -->
 		<SolidColorBrush x:Key="TextForegroundBrush">Black</SolidColorBrush>
-
-		<!-- Perigo/Eliminar (Vermelho) -->
 		<SolidColorBrush x:Key="DangerBrush">#DC3545</SolidColorBrush>
 	</Application.Resources>
 
-	<!-- DataTemplates para mapear ViewModels para Views -->
 	<Application.DataTemplates>
-
 		<DataTemplate DataType="{x:Type vm:DashboardViewModel}">
 			<views:DashboardView/>
 		</DataTemplate>
-
 		<DataTemplate DataType="{x:Type vm:DispositivosViewModel}">
 			<views:DispositivosView/>
 		</DataTemplate>
-
 		<DataTemplate DataType="{x:Type vm:UtilizadoresViewModel}">
 			<views:UtilizadoresView/>
 		</DataTemplate>
-
 		<DataTemplate DataType="{x:Type vm:SetoresViewModel}">
 			<views:SetoresView/>
 		</DataTemplate>
-
 		<DataTemplate DataType="{x:Type vm:ParametrosViewModel}">
 			<views:ParametrosView/>
 		</DataTemplate>
-
 	</Application.DataTemplates>
 
 	<Application.Styles>
-		<StyleInclude Source="avares://Avalonia.Themes.Fluent/FluentTheme.xaml"/>
-		<!-- 1. Fundo principal da aplicação (Janela e UserControls) -->
-		<!-- Aplicar Background e Foreground ao contexto principal. (REMOVIDO: Grid) -->
+		<FluentTheme />
+
+		<StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+
 		<Style Selector="Window, UserControl">
 			<Setter Property="Background" Value="{StaticResource PrimaryBackgroundBrush}"/>
 			<Setter Property="Foreground" Value="{StaticResource TextForegroundBrush}"/>
 		</Style>
 
-		<!-- 1.1 Força o Foreground para garantir leitura em todos os textos (Fix Legibilidade) -->
 		<Style Selector="TextBlock">
 			<Setter Property="Foreground" Value="{StaticResource TextForegroundBrush}"/>
 		</Style>
 
-		<!-- 2. Fundo para Borders de conteúdo (Fundo Secundário F8F8F8) -->
-		<!-- REMOVIDO: DataGrid, pois causava erro AVLN:0004. -->
 		<Style Selector="Border">
 			<Setter Property="Background" Value="{StaticResource SecondaryBackgroundBrush}"/>
 		</Style>
 
-		<!-- 2.1 Fundo para controlos de input específicos -->
 		<Style Selector="TextBox, ComboBox">
 			<Setter Property="Background" Value="{StaticResource SecondaryBackgroundBrush}"/>
 			<Setter Property="BorderBrush" Value="#E0E0E0"/>
 			<Setter Property="CornerRadius" Value="4"/>
 		</Style>
 
-		<!-- 3. Botões de Acento (Azul) -->
 		<Style Selector="Button.accent">
 			<Setter Property="Background" Value="{StaticResource BlueAccentBrush}"/>
 			<Setter Property="Foreground" Value="White"/>
@@ -82,7 +63,6 @@
 			<Setter Property="Padding" Value="10,5"/>
 		</Style>
 
-		<!-- 4. Botões de Perigo (Vermelho) -->
 		<Style Selector="Button.danger">
 			<Setter Property="Background" Value="{StaticResource DangerBrush}"/>
 			<Setter Property="Foreground" Value="White"/>
@@ -91,6 +71,13 @@
 			<Setter Property="Padding" Value="10,5"/>
 		</Style>
 
+		<Style Selector="DataGridColumnHeader">
+			<Setter Property="Background" Value="#E0E0E0"/>
+			<Setter Property="Foreground" Value="Black"/>
+			<Setter Property="FontWeight" Value="SemiBold"/>
+			<Setter Property="FontSize" Value="13"/>
+			<Setter Property="Padding" Value="10,5"/>
+		</Style>
+		
 	</Application.Styles>
-
 </Application>
